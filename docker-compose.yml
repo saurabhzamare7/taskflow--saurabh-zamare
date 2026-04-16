@@ -1,0 +1,33 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: taskflow-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE_URL=http://json-server:3001
+    depends_on:
+      - json-server
+    networks:
+      - taskflow-network
+    restart: unless-stopped
+
+  json-server:
+    image: node:20-alpine
+    container_name: taskflow-json-server
+    working_dir: /app
+    volumes:
+      - ./mock-api:/app/mock-api
+      - ./node_modules:/app/node_modules
+    ports:
+      - "3001:3001"
+    command: npx json-server --watch /app/mock-api/db.json --port 3001 --host 0.0.0.0
+    networks:
+      - taskflow-network
+    restart: unless-stopped
+
+networks:
+  taskflow-network:
+    driver: bridge
